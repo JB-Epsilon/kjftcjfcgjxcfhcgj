@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automatización de Enrutamiento a L2 | Cashea CX</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0c0f1a;
+  --surface: #131829;
+  --card:    #1a2035;
+  --card2:   #202640;
+  --border:  #252d45;
+  --accent:  #f4c430;
+  --accent2: #3b82f6;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --orange:  #f97316;
+  --purple:  #a78bfa;
+  --teal:    #2dd4bf;
+  --neutral: #94a3b8;
+  --text:    #e2e8f0;
+  --sub:     #64748b;
+  --radius:  16px;
+  --font:    'Plus Jakarta Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #0f1525 0%, #1a2035 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 40px;
+  display: flex; align-items: center; gap: 18px;
+}
+.logo-badge {
+  width: 70px; height: 70px;
+  background: var(--accent); border-radius: 14px;
+  display: grid; place-items: center;
+  font-size: 20px; font-weight: 800; color: #0c0f1a;
+  flex-shrink: 0; letter-spacing: -1px;
+}
+.header-text h1 { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -0.3px; }
+.header-text p  { font-size: 13px; color: var(--sub); margin-top: 2px; }
+.header-badge {
+  margin-left: auto;
+  background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.3);
+  color: var(--green); font-size: 12px; font-weight: 600;
+  padding: 6px 16px; border-radius: 20px; white-space: nowrap;
+}
+
+/* ── LAYOUT ── */
+.container { max-width: 1400px; margin: 0 auto; padding: 36px 40px 60px; }
+
+.section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px;
+  color: var(--accent); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.section-title  { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -0.3px; }
+.section-desc   { font-size: 14px; color: var(--sub); margin-bottom: 28px; line-height: 1.7; max-width: 860px; }
+
+/* ── DATE BANNER ── */
+.date-banner {
+  background: linear-gradient(90deg, rgba(244,196,48,.08) 0%, transparent 100%);
+  border: 1px solid rgba(244,196,48,.2); border-left: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 14px 22px; margin-bottom: 36px;
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+}
+.date-banner strong { color: var(--accent); font-weight: 600; }
+
+/* ── GRIDS ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 16px; margin-bottom: 24px; }
+
+/* ── KPI CARDS ── */
+.kpi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 24px; text-align: center;
+}
+.kpi-num   { font-size: 36px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+.kpi-label { font-size: 12px; color: var(--sub); font-weight: 500; line-height: 1.4; }
+.kpi-sub   { font-size: 11px; color: var(--sub); margin-top: 6px; opacity: .7; }
+.kpi-card.accent-green  { border-top: 3px solid var(--green); }
+.kpi-card.accent-gold   { border-top: 3px solid var(--accent); }
+.kpi-card.accent-blue   { border-top: 3px solid var(--accent2); }
+.kpi-card.accent-red    { border-top: 3px solid var(--red); }
+.kpi-card.accent-orange { border-top: 3px solid var(--orange); }
+.kpi-card.accent-teal   { border-top: 3px solid var(--teal); }
+
+/* ── CARD ── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px; margin-bottom: 16px;
+}
+.card-title {
+  font-size: 15px; font-weight: 700; color: #fff;
+  margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+}
+.c-icon {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.ci-gold   { background: rgba(244,196,48,.12); }
+.ci-green  { background: rgba(34,197,94,.12); }
+.ci-red    { background: rgba(239,68,68,.12); }
+.ci-blue   { background: rgba(59,130,246,.12); }
+.ci-orange { background: rgba(249,115,22,.12); }
+.ci-purple { background: rgba(167,139,250,.12); }
+.ci-teal   { background: rgba(45,212,191,.12); }
+
+/* ── ALERT BOXES ── */
+.box-red {
+  background: rgba(239,68,68,.06); border: 1px solid rgba(239,68,68,.2); border-left: 3px solid var(--red);
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.box-green {
+  background: rgba(34,197,94,.06); border: 1px solid rgba(34,197,94,.2); border-left: 3px solid var(--green);
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.box-gold {
+  background: rgba(244,196,48,.06); border: 1px solid rgba(244,196,48,.2); border-left: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.box-blue {
+  background: rgba(59,130,246,.06); border: 1px solid rgba(59,130,246,.2); border-left: 3px solid var(--accent2);
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.box-icon    { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.box-content h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.box-content p  { font-size: 13px; color: var(--sub); line-height: 1.6; }
+.box-red   .box-content h4 { color: #fca5a5; }
+.box-green .box-content h4 { color: #86efac; }
+.box-gold  .box-content h4 { color: var(--accent); }
+.box-blue  .box-content h4 { color: #93c5fd; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; white-space: nowrap;
+}
+.b-red    { background: rgba(239,68,68,.12);   color: #fca5a5; border: 1px solid rgba(239,68,68,.25); }
+.b-gold   { background: rgba(244,196,48,.12);  color: var(--accent); border: 1px solid rgba(244,196,48,.25); }
+.b-green  { background: rgba(34,197,94,.12);   color: #86efac; border: 1px solid rgba(34,197,94,.25); }
+.b-blue   { background: rgba(59,130,246,.12);  color: #93c5fd; border: 1px solid rgba(59,130,246,.25); }
+.b-orange { background: rgba(249,115,22,.12);  color: #fdba74; border: 1px solid rgba(249,115,22,.25); }
+.b-purple { background: rgba(167,139,250,.12); color: var(--purple); border: 1px solid rgba(167,139,250,.25); }
+.b-teal   { background: rgba(45,212,191,.12);  color: var(--teal); border: 1px solid rgba(45,212,191,.25); }
+.b-gray   { background: rgba(100,116,139,.1);  color: #94a3b8; border: 1px solid rgba(100,116,139,.2); }
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  background: rgba(244,196,48,.06); border: 1px solid var(--border);
+  padding: 12px 16px; text-align: left;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent);
+}
+.data-table td {
+  border: 1px solid var(--border); padding: 12px 16px;
+  color: var(--text); vertical-align: top; line-height: 1.55;
+}
+.data-table tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+.data-table tr:hover td { background: rgba(244,196,48,.03); }
+
+/* ── SMALL NOTE ── */
+.small-note {
+  background: rgba(255,255,255,.02); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 20px;
+  font-size: 12px; color: var(--sub); line-height: 1.7; margin-top: 20px;
+}
+
+/* ══════════════════════════════
+   FLOW DIAGRAM COMPONENTS
+══════════════════════════════ */
+.flow-wrap {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px; margin-bottom: 16px;
+  overflow-x: auto;
+}
+.flow-label-top {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 2px; color: var(--sub); margin-bottom: 24px;
+  display: flex; align-items: center; gap: 10px;
+}
+.flow-label-top span { font-size: 14px; }
+
+/* Node base */
+.fn {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 10px; padding: 10px 16px;
+  font-size: 12px; font-weight: 600; text-align: center;
+  min-width: 110px; line-height: 1.35;
+}
+.fn small { font-size: 10px; font-weight: 400; margin-top: 3px; opacity: .75; }
+
+.fn-start   { background: rgba(244,196,48,.15); border: 1px solid rgba(244,196,48,.4); color: var(--accent); }
+.fn-action  { background: rgba(59,130,246,.12); border: 1px solid rgba(59,130,246,.3); color: #93c5fd; }
+.fn-auto    { background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.3); color: var(--purple); }
+.fn-check   { background: rgba(249,115,22,.12); border: 1px solid rgba(249,115,22,.3); color: var(--orange); }
+.fn-ok      { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.3); color: #86efac; }
+.fn-error   { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; }
+.fn-poka    { background: rgba(45,212,191,.12); border: 1px solid rgba(45,212,191,.3); color: var(--teal); }
+.fn-bandeja { background: rgba(34,197,94,.15); border: 2px solid rgba(34,197,94,.4); color: #86efac; font-weight: 700; }
+.fn-old     { background: rgba(239,68,68,.08); border: 1px dashed rgba(239,68,68,.3); color: #fca5a5; opacity: .7; }
+
+/* Arrow */
+.fa { color: var(--sub); font-size: 18px; margin: 0 4px; flex-shrink: 0; align-self: center; }
+.fa-g { color: var(--green); }
+.fa-r { color: var(--red); }
+.fa-d { color: var(--sub); }
+
+/* Horizontal row */
+.frow { display: flex; align-items: center; gap: 0; flex-wrap: nowrap; margin-bottom: 10px; }
+
+/* Vertical connector */
+.fvert {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  margin: 0 8px;
+}
+.fvert-line { width: 1px; height: 24px; background: var(--border); }
+
+/* Branch block */
+.fbranch {
+  display: flex; flex-direction: column; gap: 8px; padding: 16px;
+  background: rgba(255,255,255,.02); border: 1px solid var(--border);
+  border-radius: 10px; flex: 1;
+}
+.fbranch-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--sub); margin-bottom: 4px; }
+
+/* Decision diamond */
+.fdiamond {
+  width: 80px; height: 80px; background: rgba(249,115,22,.12); border: 1px solid rgba(249,115,22,.3);
+  transform: rotate(45deg); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.fdiamond-text {
+  transform: rotate(-45deg);
+  font-size: 10px; font-weight: 700; color: var(--orange); text-align: center; width: 68px; line-height: 1.3;
+}
+
+/* Section divider */
+.flow-divider {
+  display: flex; align-items: center; gap: 12px; margin: 20px 0 16px;
+}
+.flow-divider span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--sub); white-space: nowrap; }
+.flow-divider::before, .flow-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── AS-IS vs TO-BE COMPARE ── */
+.compare-wrap { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 0; margin-bottom: 8px; align-items: stretch; }
+.compare-col { display: flex; flex-direction: column; }
+.compare-head {
+  padding: 12px 18px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  border-radius: 10px 10px 0 0; text-align: center;
+}
+.compare-head.old { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.2); color: #fca5a5; border-bottom: none; }
+.compare-head.new { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.2); color: #86efac; border-bottom: none; }
+.compare-body {
+  flex: 1; padding: 16px 18px; font-size: 13px; line-height: 1.6;
+}
+.compare-body.old { background: rgba(239,68,68,.04); border: 1px solid rgba(239,68,68,.15); border-top: none; border-radius: 0 0 10px 10px; color: var(--sub); }
+.compare-body.new { background: rgba(34,197,94,.04); border: 1px solid rgba(34,197,94,.15); border-top: none; border-radius: 0 0 10px 10px; color: var(--text); }
+.compare-body.new strong { color: #86efac; }
+.compare-body.old strong { color: #fca5a5; }
+.compare-arrow-col { display: flex; align-items: center; justify-content: center; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 22px; color: var(--sub); }
+
+/* ── STEP CARDS ── */
+.steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 16px; }
+.step-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 22px; position: relative; overflow: hidden;
+}
+.step-card::before {
+  content: attr(data-n);
+  position: absolute; right: 14px; bottom: -10px;
+  font-size: 72px; font-weight: 800; color: rgba(244,196,48,.05); line-height: 1;
+}
+.step-num {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: #0c0f1a;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; margin-bottom: 12px;
+}
+.step-card h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+.step-card p  { font-size: 12.5px; color: var(--sub); line-height: 1.6; }
+.step-card ul { padding-left: 16px; font-size: 12.5px; color: var(--sub); line-height: 1.7; }
+
+/* ── MACRO DEPRECATED ── */
+.macro-card {
+  background: rgba(239,68,68,.05); border: 1px solid rgba(239,68,68,.2);
+  border-radius: 12px; padding: 22px; position: relative; overflow: hidden;
+}
+.macro-card::after {
+  content: 'OBSOLETA';
+  position: absolute; top: 18px; right: -24px;
+  background: var(--red); color: #fff; font-size: 10px; font-weight: 800;
+  letter-spacing: 2px; padding: 4px 36px; transform: rotate(45deg);
+}
+.macro-card h4 { font-size: 14px; font-weight: 700; color: #fca5a5; margin-bottom: 6px; }
+.macro-card p  { font-size: 13px; color: var(--sub); line-height: 1.6; }
+
+/* ── RISK TABLE ── */
+.risk-row {
+  display: grid; grid-template-columns: 28px 1fr 1fr 1fr; gap: 0;
+  border-bottom: 1px solid var(--border); align-items: stretch;
+}
+.risk-row:last-child { border-bottom: none; }
+.risk-cell { padding: 14px 16px; font-size: 13px; line-height: 1.55; vertical-align: top; }
+.risk-header { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); background: rgba(244,196,48,.05); padding: 10px 16px; }
+.risk-num { display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--sub); font-size: 13px; }
+
+/* ── LINEAMIENTOS ── */
+.lin-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.lin-item:last-child { border-bottom: none; }
+.lin-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 6px; }
+.lin-text { font-size: 13px; color: var(--sub); line-height: 1.6; }
+.lin-text strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-badge">L2</div>
+  <div class="header-text">
+    <h1>Automatización de Enrutamiento a L2</h1>
+    <p>Proyecto CX · Intercom · Rediseño del proceso de escalamiento a soporte avanzado</p>
+  </div>
+  <div class="header-badge">⚡ Automatización Activa</div>
+</div>
+
+<div class="container">
+
+  <!-- DATE BANNER -->
+  <div class="date-banner">
+    🚀 <span><strong>Versión 1.0</strong> · Flujo de Intercom · Aplica para: <strong>L2 – Incidencias Aliados · L2 – Incidencias/Remote-Web · Cashea Online</strong> · Reemplaza proceso manual de asignación de bandejas y macros de transferencia</span>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       TL;DR
+  ══════════════════════════════════════ -->
+  <div class="section-label">TL;DR · Resumen Ejecutivo</div>
+  <div class="section-title">¿Qué cambia con este proyecto?</div>
+  <div class="section-desc">La transferencia de casos a L2 ahora es totalmente automática. El analista de L1 solo debe crear el ticket con los datos correctos — el sistema se encarga del resto: asignación de bandeja, mensaje al cliente y corrección de errores.</div>
+
+  <div class="grid-4" style="margin-bottom:24px;">
+    <div class="kpi-card accent-green">
+      <div class="kpi-num" style="color:var(--green);">Auto</div>
+      <div class="kpi-label">Transferencia a L2</div>
+      <div class="kpi-sub">Sin asignación manual de bandeja</div>
+    </div>
+    <div class="kpi-card accent-gold">
+      <div class="kpi-num" style="color:var(--accent);">15–25s</div>
+      <div class="kpi-label">Reducción de TMO</div>
+      <div class="kpi-sub">Por cada escalamiento</div>
+    </div>
+    <div class="kpi-card accent-blue">
+      <div class="kpi-num" style="color:var(--accent2);">3</div>
+      <div class="kpi-label">Flujos automatizados</div>
+      <div class="kpi-sub">Creación · Lógica · Poka-Yoke</div>
+    </div>
+    <div class="kpi-card accent-red">
+      <div class="kpi-num" style="color:var(--red);">0</div>
+      <div class="kpi-label">Macros manuales activas</div>
+      <div class="kpi-sub">GOC - L2 queda obsoleta</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="box-green" style="margin-bottom:0;">
+      <div class="box-icon">✅</div>
+      <div class="box-content">
+        <h4>Lo que el analista L1 debe hacer</h4>
+        <p>Crear el ticket seleccionando el tipo correcto, completar los atributos (Aliado, ID de orden, tipo de incidencia, cédula, <strong>Canal de venta</strong>) y dejar que el sistema gestione el enrutamiento. Nada más.</p>
+      </div>
+    </div>
+    <div class="box-red" style="margin-bottom:0;">
+      <div class="box-icon">🚫</div>
+      <div class="box-content">
+        <h4>Lo que el analista L1 ya NO debe hacer</h4>
+        <p>Seleccionar manualmente la bandeja L2, ejecutar la macro <strong>"GOC - L2 (transferencia)"</strong> ni enviar mensajes de tiempo de resolución al cliente. El sistema lo hace automáticamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       ARQUITECTURA · 3 FLUJOS
+  ══════════════════════════════════════ -->
+  <div style="margin-top:48px;">
+    <div class="section-label">01 · Arquitectura</div>
+    <div class="section-title">Los tres flujos automatizados del sistema</div>
+    <div class="section-desc">El nuevo sistema se compone de tres flujos independientes en Intercom que operan en cadena. Cada uno cubre un escenario distinto y juntos garantizan que ningún ticket llegue a L2 sin datos o se quede perdido en una bandeja incorrecta.</div>
+  </div>
+
+  <!-- Diagrama: Arquitectura de 3 flujos -->
+  <div class="flow-wrap" style="margin-bottom:24px;">
+    <div class="flow-label-top"><span>⚙️</span> Arquitectura del sistema · 3 flujos Intercom</div>
+
+    <div style="display:flex; gap:16px; align-items:stretch;">
+
+      <!-- Flujo 1 -->
+      <div style="flex:1; background:rgba(167,139,250,.05); border:1px solid rgba(167,139,250,.2); border-radius:12px; padding:20px;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--purple); margin-bottom:16px;">① Flujo de Creación</div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <div class="fn fn-start">📝 L1 crea<br>ticket L2</div>
+          <div style="width:1px; height:18px; background:rgba(167,139,250,.3);"></div>
+          <div class="fn fn-auto">🤖 Sistema<br>detecta evento</div>
+          <div style="width:1px; height:18px; background:rgba(167,139,250,.3);"></div>
+          <div class="fn fn-auto">📂 Asigna bandeja<br>L2 correcta</div>
+          <div style="width:1px; height:18px; background:rgba(167,139,94,.3);"></div>
+          <div class="fn fn-ok">💬 Envía mensaje<br>SLA al cliente</div>
+        </div>
+        <div style="margin-top:14px; font-size:12px; color:var(--sub); text-align:center; line-height:1.5;">Activa al crear un ticket del tipo L2 · Sin intervención del agente</div>
+      </div>
+
+      <div style="display:flex; align-items:center; color:var(--sub); font-size:22px; padding:0 4px;">→</div>
+
+      <!-- Flujo 2 -->
+      <div style="flex:1; background:rgba(249,115,22,.05); border:1px solid rgba(249,115,22,.2); border-radius:12px; padding:20px;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--orange); margin-bottom:16px;">② Lógica de Enrutamiento</div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <div class="fn fn-check">🔍 Evalúa tipo<br>de ticket</div>
+          <div style="width:1px; height:18px; background:rgba(249,115,22,.3);"></div>
+          <div class="fn fn-check">📋 Lee atributo<br>"Canal de Venta"</div>
+          <div style="width:1px; height:18px; background:rgba(249,115,22,.3);"></div>
+          <div style="display:flex; gap:8px; width:100%;">
+            <div class="fn fn-ok" style="flex:1; font-size:11px; padding:8px;">📦 In App<br><span style="font-size:10px; color:var(--sub);">→ L2 Incidencias</span></div>
+            <div class="fn fn-ok" style="flex:1; font-size:11px; padding:8px;">🌐 Remote<br><span style="font-size:10px; color:var(--sub);">→ L2 Remote-Web</span></div>
+          </div>
+        </div>
+        <div style="margin-top:14px; font-size:12px; color:var(--sub); text-align:center; line-height:1.5;">El atributo "Canal de Venta" determina la bandeja destino</div>
+      </div>
+
+      <div style="display:flex; align-items:center; color:var(--sub); font-size:22px; padding:0 4px;">→</div>
+
+      <!-- Flujo 3 -->
+      <div style="flex:1; background:rgba(45,212,191,.05); border:1px solid rgba(45,212,191,.2); border-radius:12px; padding:20px;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--teal); margin-bottom:16px;">③ Poka-Yoke · Autocorrección</div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <div class="fn fn-poka">🔎 Audita bandejas<br>generales de L1</div>
+          <div style="width:1px; height:18px; background:rgba(45,212,191,.3);"></div>
+          <div class="fn fn-check">¿Hay ticket L2<br>en bandeja L1?</div>
+          <div style="width:1px; height:18px; background:rgba(239,68,68,.3);"></div>
+          <div class="fn fn-poka">📌 Nota interna<br>+ redirige a L2</div>
+        </div>
+        <div style="margin-top:14px; font-size:12px; color:var(--sub); text-align:center; line-height:1.5;">Detecta y corrige asignaciones manuales incorrectas</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       AS-IS vs TO-BE
+  ══════════════════════════════════════ -->
+  <div style="margin-top:48px;">
+    <div class="section-label">02 · Comparativa de Proceso</div>
+    <div class="section-title">AS-IS vs. TO-BE · ¿Qué cambia en cada paso?</div>
+  </div>
+
+  <!-- Diagrama AS-IS -->
+  <div class="flow-wrap" style="margin-bottom:16px;">
+    <div class="flow-label-top" style="color:var(--red);"><span>🔴</span> AS-IS · Proceso actual (manual)</div>
+    <div class="frow">
+      <div class="fn fn-start">👤 L1 termina<br>sondeo</div>
+      <div class="fa">→</div>
+      <div class="fn fn-action">📝 Crea el<br>ticket L2</div>
+      <div class="fa">→</div>
+      <div class="fn fn-old">🔍 Busca bandeja<br>L2 específica</div>
+      <div class="fa fa-r">→</div>
+      <div class="fn fn-old">🖱️ Asigna bandeja<br>manualmente</div>
+      <div class="fa fa-r">→</div>
+      <div class="fn fn-old">📋 Ejecuta macro<br>"GOC-L2"</div>
+      <div class="fa fa-r">→</div>
+      <div class="fn fn-old">💬 Envía mensaje<br>al cliente</div>
+      <div class="fa">→</div>
+      <div class="fn fn-bandeja">📂 L2 recibe<br>el caso</div>
+    </div>
+    <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;">
+      <div style="background:rgba(239,68,68,.06); border:1px solid rgba(239,68,68,.15); border-radius:8px; padding:10px 14px; font-size:12px; color:#fca5a5;">⚠️ 3–4 pasos manuales por escalamiento · 15–25 seg. adicionales de TMO</div>
+      <div style="background:rgba(239,68,68,.06); border:1px solid rgba(239,68,68,.15); border-radius:8px; padding:10px 14px; font-size:12px; color:#fca5a5;">⚠️ Tickets L2 pueden quedar en bandejas de L1 por error sin corrección</div>
+      <div style="background:rgba(239,68,68,.06); border:1px solid rgba(239,68,68,.15); border-radius:8px; padding:10px 14px; font-size:12px; color:#fca5a5;">⚠️ Mensaje al cliente depende de que el agente ejecute la macro correctamente</div>
+    </div>
+  </div>
+
+  <!-- Diagrama TO-BE -->
+  <div class="flow-wrap" style="margin-bottom:24px;">
+    <div class="flow-label-top" style="color:var(--green);"><span>✅</span> TO-BE · Proceso nuevo (automatizado)</div>
+    <div class="frow">
+      <div class="fn fn-start">👤 L1 termina<br>sondeo</div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-action">📝 Crea ticket<br>+ atributos</div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-auto" style="position:relative;">
+        🤖 Sistema detecta<br>creación de ticket
+        <small style="color:var(--purple);">Automático</small>
+      </div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-auto">📂 Asigna bandeja<br>correcta
+        <small style="color:var(--purple);">Según Canal de Venta</small>
+      </div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-ok">💬 Envía SLA<br>al cliente
+        <small style="color:#86efac;">Automático</small>
+      </div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-bandeja">📂 L2 recibe<br>caso completo</div>
+    </div>
+    <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;">
+      <div style="background:rgba(34,197,94,.06); border:1px solid rgba(34,197,94,.15); border-radius:8px; padding:10px 14px; font-size:12px; color:#86efac;">✅ 1 solo paso manual (crear ticket con atributos) · Sistema hace el resto</div>
+      <div style="background:rgba(34,197,94,.06); border:1px solid rgba(34,197,94,.15); border-radius:8px; padding:10px 14px; font-size:12px; color:#86efac;">✅ Poka-Yoke corrige automáticamente tickets en bandeja incorrecta</div>
+      <div style="background:rgba(34,197,94,.06); border:1px solid rgba(34,197,94,.15); border-radius:8px; padding:10px 14px; font-size:12px; color:#86efac;">✅ Mensaje SLA siempre se envía, sin depender del agente</div>
+    </div>
+  </div>
+
+  <!-- Comparativa por etapas -->
+  <div class="card">
+    <div class="card-title"><div class="c-icon ci-gold">📊</div> Comparativa por etapa del proceso</div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Etapa</th>
+          <th>AS-IS · Proceso actual</th>
+          <th>TO-BE · Nuevo proceso</th>
+          <th>Cambio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Creación del ticket</strong></td>
+          <td>El agente selecciona manualmente la bandeja L2 específica después de crear el ticket.</td>
+          <td>El agente selecciona el tipo de ticket y completa los atributos. El sistema realiza el enrutamiento.</td>
+          <td><span class="badge b-green">Automatizado</span></td>
+        </tr>
+        <tr>
+          <td><strong>Recopilación de datos</strong></td>
+          <td>El agente registra: Aliado, ID de orden, Tipo de incidencia, Cédula, descripción.</td>
+          <td>Igual + se agrega el atributo obligatorio <strong>Canal de Venta</strong> (In App / Remote) para enrutamiento diferenciado.</td>
+          <td><span class="badge b-gold">+ Atributo nuevo</span></td>
+        </tr>
+        <tr>
+          <td><strong>Transferencia y SLA</strong></td>
+          <td>El agente aplica la macro "GOC-L2 (transferencia)" de forma manual para notificar al usuario.</td>
+          <td>El sistema asigna la bandeja y envía el mensaje de transferencia + SLA automáticamente al crear el ticket.</td>
+          <td><span class="badge b-green">Automatizado</span></td>
+        </tr>
+        <tr>
+          <td><strong>Control de errores</strong></td>
+          <td>Los tickets con asignación incorrecta permanecen en las bandejas de L1. Sin corrección automática.</td>
+          <td>El sistema intercepta los tickets L2 en bandejas L1 y los redirige automáticamente con una nota interna.</td>
+          <td><span class="badge b-teal">Poka-Yoke</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FLUJO INTERCOM V1.0 DETALLADO
+  ══════════════════════════════════════ -->
+  <div style="margin-top:48px;">
+    <div class="section-label">03 · Flujo Intercom V1.0</div>
+    <div class="section-title">Diagrama completo del nuevo flujo</div>
+    <div class="section-desc">Recorrido completo desde que L1 inicia la creación del ticket hasta que L2 lo recibe. Incluye las dos ramas de Canal de Venta y el circuito de corrección automática.</div>
+  </div>
+
+  <div class="flow-wrap">
+    <div class="flow-label-top"><span>🔷</span> Flujo Intercom V1.0 · Enrutamiento automático a L2</div>
+
+    <!-- Paso 1: L1 inicia -->
+    <div class="flow-divider"><span>Paso 1 · L1 inicia el escalamiento</span></div>
+    <div class="frow" style="justify-content:center; gap:12px;">
+      <div class="fn fn-start" style="min-width:140px;">👤 L1 completa<br>sondeo al cliente</div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-action" style="min-width:160px;">📝 Crea ticket tipo:<br><small>"L2 - Incidencias Aliados"</small></div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-action" style="min-width:180px;">📋 Completa atributos:<br><small>Aliado · ID Orden · Tipo · Cédula</small></div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-check" style="min-width:160px;">📌 Selecciona<br>"Canal de Venta"<br><small>In App / Remote</small></div>
+    </div>
+
+    <!-- Paso 2: Sistema actúa -->
+    <div class="flow-divider"><span>Paso 2 · Sistema automatizado actúa</span></div>
+    <div style="display:flex; justify-content:center; gap:40px; margin-bottom:12px;">
+
+      <!-- Rama In App -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <div class="fn fn-check" style="min-width:130px;">📱 Canal: In App</div>
+        <div style="width:1px; height:16px; background:rgba(249,115,22,.3);"></div>
+        <div class="fn fn-auto" style="min-width:130px;">📂 Asigna:<br><small>L2 - Incidencias<br>Aliados</small></div>
+        <div style="width:1px; height:16px; background:rgba(34,197,94,.3);"></div>
+        <div class="fn fn-ok" style="min-width:130px;">💬 Envía mensaje<br>SLA al cliente</div>
+      </div>
+
+      <div style="display:flex; align-items:center; color:var(--sub); font-size:13px; font-weight:600; letter-spacing:1px;">ó</div>
+
+      <!-- Rama Remote -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <div class="fn fn-check" style="min-width:130px;">🌐 Canal: Remote</div>
+        <div style="width:1px; height:16px; background:rgba(249,115,22,.3);"></div>
+        <div class="fn fn-auto" style="min-width:130px;">📂 Asigna:<br><small>L2 - Incidencias/<br>Remote-Web</small></div>
+        <div style="width:1px; height:16px; background:rgba(34,197,94,.3);"></div>
+        <div class="fn fn-ok" style="min-width:130px;">💬 Envía mensaje<br>SLA al cliente</div>
+      </div>
+
+    </div>
+
+    <!-- Convergencia -->
+    <div style="display:flex; justify-content:center; margin-bottom:12px;">
+      <div style="width:1px; height:20px; background:rgba(34,197,94,.4);"></div>
+    </div>
+    <div class="frow" style="justify-content:center;">
+      <div class="fn fn-bandeja" style="min-width:220px; padding:14px 20px; font-size:14px;">✅ L2 recibe el caso con<br>todos los datos completos</div>
+    </div>
+
+    <!-- Poka-Yoke separado -->
+    <div class="flow-divider" style="margin-top:28px;"><span>Circuito paralelo · Poka-Yoke de autocorrección</span></div>
+    <div class="frow" style="justify-content:center; gap:12px;">
+      <div class="fn fn-error" style="min-width:140px;">⚠️ L1 asigna ticket<br>L2 a bandeja<br>general por error</div>
+      <div class="fa">→</div>
+      <div class="fn fn-poka" style="min-width:160px;">🔎 Sistema audita<br>bandejas generales<br>de L1</div>
+      <div class="fa">→</div>
+      <div class="fn fn-poka" style="min-width:160px;">🚨 Detecta ticket<br>L2 en bandeja<br>incorrecta</div>
+      <div class="fa">→</div>
+      <div class="fn fn-auto" style="min-width:140px;">📌 Genera nota<br>interna de<br>corrección</div>
+      <div class="fa fa-g">→</div>
+      <div class="fn fn-bandeja" style="min-width:130px;">📂 Redirige a<br>bandeja L2<br>correcta</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       INSTRUCTIVO PASO A PASO
+  ══════════════════════════════════════ -->
+  <div style="margin-top:48px;">
+    <div class="section-label">04 · Instructivo para Analistas L1</div>
+    <div class="section-title">Nuevo proceso de escalamiento — 3 pasos</div>
+    <div class="section-desc">Este es el proceso actualizado para Guru. Reemplaza cualquier instructivo anterior que incluya selección manual de bandejas o ejecución de macros de transferencia.</div>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card" data-n="1">
+      <div class="step-num">1</div>
+      <h4>Recopilación de datos</h4>
+      <p>Antes de crear el ticket, asegúrate de tener disponible:</p>
+      <ul style="margin-top:8px;">
+        <li>Nombre del aliado / comercio</li>
+        <li>ID de la orden</li>
+        <li>Tipo de incidencia</li>
+        <li>Cédula del usuario</li>
+        <li>Comprobantes relevantes</li>
+        <li><strong style="color:var(--accent);">Canal de Venta</strong> (In App o Remote)</li>
+      </ul>
+    </div>
+    <div class="step-card" data-n="2">
+      <div class="step-num">2</div>
+      <h4>Creación del ticket</h4>
+      <p>Crea el ticket seleccionando el tipo <strong style="color:var(--accent);">"L2 - Incidencias Aliados"</strong>. Completa la descripción del caso y todos los atributos solicitados, incluyendo el <strong style="color:var(--accent);">Canal de Venta</strong>.</p>
+      <div style="margin-top:12px; padding:10px 12px; background:rgba(244,196,48,.06); border:1px solid rgba(244,196,48,.15); border-radius:8px; font-size:12px; color:var(--sub);">
+        ⚠️ El Canal de Venta es un atributo obligatorio. Sin él, el sistema no puede enrutar al equipo correcto.
+      </div>
+    </div>
+    <div class="step-card" data-n="3">
+      <div class="step-num">3</div>
+      <h4>Transferencia automática</h4>
+      <p>Al crear el ticket, el sistema realizará de forma automática:</p>
+      <ul style="margin-top:8px;">
+        <li>Asignación a la bandeja L2 correcta</li>
+        <li>Envío del mensaje con tiempos de resolución (SLA) al cliente</li>
+      </ul>
+      <div style="margin-top:12px; padding:10px 12px; background:rgba(34,197,94,.06); border:1px solid rgba(34,197,94,.15); border-radius:8px; font-size:12px; color:#86efac;">
+        ✅ No es necesario hacer nada más. El sistema gestiona el resto.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MACRO OBSOLETA
+  ══════════════════════════════════════ -->
+  <div style="margin-top:48px;">
+    <div class="section-label">05 · Macros Deprecadas</div>
+    <div class="section-title">Lo que queda obsoleto con este cambio</div>
+    <div class="section-desc">Las siguientes macros quedan archivadas y su uso está estrictamente prohibido a partir de la activación del nuevo sistema.</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px;">
+    <div class="macro-card">
+      <h4>GOC - L2 (transferencia)</h4>
+      <p style="margin-bottom:12px;">Macro de transferencia manual que enviaba el mensaje de escalamiento y tiempos de resolución al cliente. <strong style="color:#fca5a5;">Su función ha sido completamente reemplazada por el flujo automatizado.</strong></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="badge b-red">Archivada</span>
+        <span class="badge b-gray">Uso prohibido</span>
+      </div>
+    </div>
+    <div class="macro-card">
+      <h4>Cualquier macro de transferencia a L2</h4>
+      <p style="margin-bottom:12px;">Por extensión, cualquier macro cuyo propósito sea notificar al usuario <em>"Tu caso fue transferido a un equipo especializado y tardará X horas en resolverse"</em> queda obsoleta. <strong style="color:#fca5a5;">El sistema envía este mensaje automáticamente.</strong></p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="badge b-red">Archivada</span>
+        <span class="badge b-gray">Uso prohibido</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       GESTIÓN DE CASOS ATÍPICOS
+  ══════════════════════════════════════ -->
+  <div style="margin-top:48px;">
+    <div class="section-label">06 · Gestión de Riesgos</div>
+    <div class="section-title">Casos atípicos y planes de contingencia</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="c-icon ci-orange">⚠️</div> Riesgos identificados y acciones preventivas</div>
+    <div style="display:grid; grid-template-columns:28px 1fr 1fr 1fr; gap:0; border:1px solid var(--border); border-radius:10px; overflow:hidden;">
+      <div class="risk-header" style="border-right:1px solid var(--border);">#</div>
+      <div class="risk-header" style="border-right:1px solid var(--border);">Riesgo</div>
+      <div class="risk-header" style="border-right:1px solid var(--border);">Impacto</div>
+      <div class="risk-header">Acción preventiva</div>
+      <!-- Riesgo 1 -->
+      <div class="risk-cell risk-num" style="border-right:1px solid var(--border); border-top:1px solid var(--border);">01</div>
+      <div class="risk-cell" style="border-right:1px solid var(--border); border-top:1px solid var(--border);"><strong>Uso de macro anterior por costumbre</strong><br><span style="font-size:12px; color:var(--sub);">Los agentes podrían ejecutar "GOC-L2" por inercia</span></div>
+      <div class="risk-cell" style="border-right:1px solid var(--border); border-top:1px solid var(--border);"><span class="badge b-orange">Medio</span><br><span style="font-size:12px; color:var(--sub); margin-top:4px; display:block;">Doble mensaje al cliente · Confusión en tiempos</span></div>
+      <div class="risk-cell" style="border-top:1px solid var(--border);">Restricción documentada en <strong>Guru</strong> sobre el uso de la macro. Recordatorio en el onboarding del nuevo flujo.</div>
+      <!-- Riesgo 2 -->
+      <div class="risk-cell risk-num" style="border-right:1px solid var(--border); border-top:1px solid var(--border);">02</div>
+      <div class="risk-cell" style="border-right:1px solid var(--border); border-top:1px solid var(--border);"><strong>Escalamiento sin información completa</strong><br><span style="font-size:12px; color:var(--sub);">Tickets sin Canal de Venta u otros atributos obligatorios</span></div>
+      <div class="risk-cell" style="border-right:1px solid var(--border); border-top:1px solid var(--border);"><span class="badge b-red">Alto</span><br><span style="font-size:12px; color:var(--sub); margin-top:4px; display:block;">L2 rechaza ticket · Impacta métrica de calidad del analista</span></div>
+      <div class="risk-cell" style="border-top:1px solid var(--border);">El sistema requiere atributos obligatorios para crear el ticket. Los tickets rechazados por L2 impactan la métrica de calidad del analista L1.</div>
+      <!-- Riesgo 3 -->
+      <div class="risk-cell risk-num" style="border-right:1px solid var(--border); border-top:1px solid var(--border);">03</div>
+      <div class="risk-cell" style="border-right:1px solid var(--border); border-top:1px solid var(--border);"><strong>Interrupción de los flujos de Intercom</strong><br><span style="font-size:12px; color:var(--sub);">Falla técnica en la plataforma</span></div>
+      <div class="risk-cell" style="border-right:1px solid var(--border); border-top:1px solid var(--border);"><span class="badge b-gold">Bajo</span><br><span style="font-size:12px; color:var(--sub); margin-top:4px; display:block;">Tickets quedan en bandeja del agente sin procesar</span></div>
+      <div class="risk-cell" style="border-top:1px solid var(--border);">En contingencia, los tickets permanecen en la bandeja del agente para procesamiento manual. Protocolo de contingencia debe estar documentado en Guru.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       LINEAMIENTOS OPERATIVOS
+  ══════════════════════════════════════ -->
+  <div style="margin-top:48px;">
+    <div class="section-label">07 · Lineamientos Operativos</div>
+    <div class="section-title">Reglas de operación del nuevo sistema</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="c-icon ci-blue">📌</div> Lineamientos para el equipo L1</div>
+    <div class="lin-item">
+      <div class="lin-dot"></div>
+      <div class="lin-text"><strong>No usar macros de transferencia.</strong> La macro "GOC - L2 (transferencia)" y cualquier otra de transferencia manual queda prohibida. Su función ha sido reemplazada por la automatización.</div>
+    </div>
+    <div class="lin-item">
+      <div class="lin-dot"></div>
+      <div class="lin-text"><strong>No dejar tickets L2 en bandejas generales de L1.</strong> El sistema los detectará y devolverá automáticamente con una nota interna, generando registro del error.</div>
+    </div>
+    <div class="lin-item">
+      <div class="lin-dot"></div>
+      <div class="lin-text"><strong>La responsabilidad de L1 es la calidad de la información.</strong> El sistema automatiza el enrutamiento, pero la precisión de los datos (aliado, canal de venta, tipo de incidencia) sigue siendo responsabilidad del analista L1. Un ticket rechazado por L2 por datos incompletos impacta la métrica de calidad del analista.</div>
+    </div>
+    <div class="lin-item">
+      <div class="lin-dot"></div>
+      <div class="lin-text"><strong>Siempre seleccionar el Canal de Venta correcto.</strong> El atributo <strong>Canal de Venta</strong> (In App / Remote) es obligatorio y determina a qué bandeja L2 llega el caso. Un canal incorrecto implica enrutamiento incorrecto.</div>
+    </div>
+    <div class="lin-item">
+      <div class="lin-dot" style="background:var(--red);"></div>
+      <div class="lin-text"><strong>En caso de interrupción del sistema:</strong> procesar manualmente asignando la bandeja correcta. El protocolo de contingencia está disponible en Guru.</div>
+    </div>
+  </div>
+
+  <!-- BENEFICIOS -->
+  <div style="margin-top:48px;">
+    <div class="section-label">08 · Beneficios del Proyecto</div>
+    <div class="section-title">¿Qué gana el equipo con este cambio?</div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:0;">
+    <div class="box-green" style="margin-bottom:0;">
+      <div class="box-icon">⚡</div>
+      <div class="box-content">
+        <h4>Reducción del TMO por escalamiento</h4>
+        <p>Entre <strong>15 y 25 segundos menos</strong> por cada escalamiento a L2. El analista L1 ya no dedica tiempo a buscar la bandeja correcta, asignarla manualmente ni ejecutar la macro. Multiplicado por el volumen diario de escalamientos, el impacto en TMO global es significativo.</p>
+      </div>
+    </div>
+    <div class="box-green" style="margin-bottom:0;">
+      <div class="box-icon">🎯</div>
+      <div class="box-content">
+        <h4>Estandarización del servicio al cliente</h4>
+        <p>El mensaje de SLA y tiempos de resolución se envía <strong>siempre</strong>, con el mismo texto y en el mismo momento para todos los usuarios. Elimina la variabilidad que existía cuando dependía de que el agente ejecutara la macro correctamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="small-note" style="margin-top:20px;">
+    <strong>Nota de implementación:</strong> Este documento corresponde al Flujo de Intercom V1.0 para la automatización del enrutamiento a L2. Los diagramas recreados reflejan la arquitectura lógica del sistema según el documento de diseño del proyecto. Para acceder a la configuración técnica de los flujos en Intercom, consultar con el equipo de configuración de plataforma. Las macros marcadas como obsoletas deben ser archivadas en Intercom y documentadas como deprecadas en la tarjeta de Guru del equipo L1.
+  </div>
+
+</div>
+</body>
+</html>
